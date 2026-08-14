@@ -155,16 +155,19 @@ function RealEstateForm() {
 }
 
 function HotelBookingForm() {
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError]   = useState(false);
+  const [language, setLanguage] = useState("english");
+  const [loading, setLoading]   = useState(false);
+  const [success, setSuccess]   = useState(false);
+  const [error, setError]       = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true); setSuccess(false); setError(false);
     const f = e.target;
+    const isArabic = language === "arabic";
     const payload = {
-      form: "Hotel Booking — DXB",
+      form: isArabic ? "Hotel Booking — DXB (Arabic)" : "Hotel Booking — DXB (English)",
+      language: isArabic ? "Arabic" : "English",
       name: f.name.value,
       country: f.country.value,
       contact: f.contact.value,
@@ -182,20 +185,58 @@ function HotelBookingForm() {
     setLoading(false);
   }
 
+  const isArabic = language === "arabic";
+
   return (
     <form onSubmit={handleSubmit} className="form-body">
       <div className="form-title-wrap">
-        <h1 className="form-title">Hotel Booking — DXB</h1>
+        <h1 className="form-title">
+          {isArabic ? "Hotel Booking — DXB (العربية)" : "Hotel Booking — DXB"}
+        </h1>
         <div className="form-title-line" />
+
+        <div className="sub-category-wrap">
+          <div className="sub-category-toggle">
+            <button
+              type="button"
+              className={`sub-tab${language === "english" ? " sub-tab--active" : ""}`}
+              onClick={() => { setLanguage("english"); setSuccess(false); setError(false); }}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              className={`sub-tab${language === "arabic" ? " sub-tab--active" : ""}`}
+              onClick={() => { setLanguage("arabic"); setSuccess(false); setError(false); }}
+            >
+              العربية (Arabic)
+            </button>
+          </div>
+        </div>
       </div>
+
       <div className="fields-stack">
-        <FormField id="hb-name" label="Name">
-          <input id="hb-name" type="text" name="name" required placeholder="Enter your name" className="field-input" />
+        <FormField id="hb-name" label={isArabic ? "Name / الاسم" : "Name"}>
+          <input
+            id="hb-name"
+            type="text"
+            name="name"
+            required
+            placeholder={isArabic ? "Enter your name / أدخل اسمك" : "Enter your name"}
+            className="field-input"
+          />
         </FormField>
-        <FormField id="hb-contact" label="Phone Number">
+        <FormField id="hb-contact" label={isArabic ? "Phone Number / رقم الهاتف" : "Phone Number"}>
           <div className="phone-row">
             <CountrySelect name="country" />
-            <input id="hb-contact" type="tel" name="contact" required placeholder="Phone number" className="field-input phone-input" />
+            <input
+              id="hb-contact"
+              type="tel"
+              name="contact"
+              required
+              placeholder={isArabic ? "Phone number / رقم الهاتف" : "Phone number"}
+              className="field-input phone-input"
+            />
           </div>
         </FormField>
       </div>
