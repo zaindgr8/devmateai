@@ -50,15 +50,30 @@ body {
 
 .logo-link {
   text-decoration: none;
-  font-size: 13px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.logo-title {
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.18em;
   line-height: 1;
-  display: inline-block;
 }
 
-.logo-dev  { color: var(--red); }
-.logo-mate { color: var(--text); }
+.logo-dev       { color: var(--red); }
+.logo-mate      { color: var(--text); }
+.logo-solutions { color: var(--text); }
+
+.logo-subtitle {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
 
 /* ─── Card ──────────────────────────────────────────────────── */
 .card {
