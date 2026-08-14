@@ -1,16 +1,24 @@
 import { NextResponse } from "next/server";
 
-const WEBHOOK_URL =
-  "https://n8n.devmatesolutions.com/webhook/cb5ca4a3-00ff-4bbe-adc6-0d68e969ad20";
+const WEBHOOK_URLS = {
+  "Hotel Booking — DXB": "https://hook.us2.make.com/lvger5j3udmgtz2vy1a4dx1xav0d3v8s",
+  "Hotel Booking DXB": "https://hook.us2.make.com/lvger5j3udmgtz2vy1a4dx1xav0d3v8s",
+  "Dubai Real Estate": "https://hook.eu2.make.com/31ya9oqu7xbzar8jv025ul9k4fxzc9l6",
+};
+
+const DEFAULT_WEBHOOK_URL =
+  "https://hook.eu2.make.com/31ya9oqu7xbzar8jv025ul9k4fxzc9l6";
 
 export async function POST(request) {
   try {
     const body = await request.json();
 
-    console.log("API Route: Received data:", body);
-    console.log("API Route: Forwarding to webhook:", WEBHOOK_URL);
+    const targetWebhookUrl = WEBHOOK_URLS[body?.form] || DEFAULT_WEBHOOK_URL;
 
-    const response = await fetch(WEBHOOK_URL, {
+    console.log("API Route: Received data:", body);
+    console.log("API Route: Forwarding to webhook:", targetWebhookUrl);
+
+    const response = await fetch(targetWebhookUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
