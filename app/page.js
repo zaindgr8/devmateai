@@ -499,7 +499,7 @@ export default function Home() {
       <header className="page-header">
         <a href="https://devmatesolutions.com" target="_blank" rel="noopener noreferrer" className="logo-link">
           <div className="logo-title">
-            <span className="logo-dev">DEV</span><span className="logo-mate">MATE</span><span className="logo-solutions"> SOLUTIONS</span>
+            <span className="logo-mate">DEVMATE</span><span className="logo-solutions"> SOLUTIONS</span>
           </div>
           <div className="logo-subtitle">DXB | NY | MUSCAT</div>
         </a>
