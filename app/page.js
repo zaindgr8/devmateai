@@ -189,30 +189,29 @@ function HotelBookingForm() {
 
   return (
     <form onSubmit={handleSubmit} className="form-body">
+      {/* Sub Tab Menu */}
+      <div className="sub-nav-bar">
+        <button
+          type="button"
+          className={`sub-nav-tab${language === "english" ? " sub-nav-tab--active" : ""}`}
+          onClick={() => { setLanguage("english"); setSuccess(false); setError(false); }}
+        >
+          English
+        </button>
+        <button
+          type="button"
+          className={`sub-nav-tab${language === "arabic" ? " sub-nav-tab--active" : ""}`}
+          onClick={() => { setLanguage("arabic"); setSuccess(false); setError(false); }}
+        >
+          Arabic
+        </button>
+      </div>
+
       <div className="form-title-wrap">
         <h1 className="form-title">
-          {isArabic ? "Hotel Booking — DXB (العربية)" : "Hotel Booking — DXB"}
+          {isArabic ? "Hotel Booking — DXB (Arabic)" : "Hotel Booking — DXB"}
         </h1>
         <div className="form-title-line" />
-
-        <div className="sub-category-wrap">
-          <div className="sub-category-toggle">
-            <button
-              type="button"
-              className={`sub-tab${language === "english" ? " sub-tab--active" : ""}`}
-              onClick={() => { setLanguage("english"); setSuccess(false); setError(false); }}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              className={`sub-tab${language === "arabic" ? " sub-tab--active" : ""}`}
-              onClick={() => { setLanguage("arabic"); setSuccess(false); setError(false); }}
-            >
-              العربية (Arabic)
-            </button>
-          </div>
-        </div>
       </div>
 
       <div className="fields-stack">

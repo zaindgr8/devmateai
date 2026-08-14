@@ -19,7 +19,13 @@ export async function POST(request) {
   try {
     const body = await request.json();
 
-    const targetWebhookUrl = WEBHOOK_URLS[body?.form] || DEFAULT_WEBHOOK_URL;
+    let targetWebhookUrl = WEBHOOK_URLS[body?.form];
+    if (!targetWebhookUrl && body?.language === "Arabic") {
+      targetWebhookUrl = "https://hook.eu2.make.com/icaj9kajo7gnv33lspcxkvdai8234vcf";
+    }
+    if (!targetWebhookUrl) {
+      targetWebhookUrl = DEFAULT_WEBHOOK_URL;
+    }
 
     console.log("API Route: Received data:", body);
     console.log("API Route: Forwarding to webhook:", targetWebhookUrl);
