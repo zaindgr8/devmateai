@@ -8,6 +8,10 @@ const FORMS = [
   { id: "emirates-customer-care", label: "Emirates- Customer Care" },
 ];
 
+const PRIVATE_FORMS = [
+  { id: "dubai-fun-broker", label: "Dubai Fun Broker" },
+];
+
 const COUNTRIES = [
   { code: "971", flag: "🇦🇪", name: "UAE" },
   { code: "966", flag: "🇸🇦", name: "Saudi Arabia" },
@@ -296,6 +300,57 @@ function EmiratesCustomerCareForm() {
   );
 }
 
+function DubaiFunBrokerForm() {
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError]   = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLoading(true); setSuccess(false); setError(false);
+    const f = e.target;
+    const payload = {
+      form: "Dubai Fun Broker",
+      name: f.name.value,
+      country: f.country.value,
+      contact: f.contact.value,
+    };
+    try {
+      const res = await fetch("/api/webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+      if (res.ok && result.success) { setSuccess(true); f.reset(); }
+      else setError(true);
+    } catch { setError(true); }
+    setLoading(false);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="form-body">
+      <div className="form-title-wrap">
+        <h1 className="form-title">Dubai Fun Broker</h1>
+        <div className="form-title-line" />
+      </div>
+      <div className="fields-stack">
+        <FormField id="dfb-name" label="Name">
+          <input id="dfb-name" type="text" name="name" required placeholder="Enter your name" className="field-input" />
+        </FormField>
+        <FormField id="dfb-contact" label="Phone Number">
+          <div className="phone-row">
+            <CountrySelect name="country" />
+            <input id="dfb-contact" type="tel" name="contact" required placeholder="Phone number" className="field-input phone-input" />
+          </div>
+        </FormField>
+      </div>
+      <SubmitButton loading={loading} />
+      <StatusMessage success={success} error={error} />
+    </form>
+  );
+}
+
 /* ─── Private Login Modal ─────────────────────────────────── */
 
 function PrivateLoginModal({ isOpen, onClose, onLoginSuccess }) {
@@ -376,6 +431,7 @@ function PrivateLoginModal({ isOpen, onClose, onLoginSuccess }) {
 export default function Home() {
   const [mounted, setMounted]           = useState(false);
   const [activeForm, setActiveForm]     = useState("real-estate");
+  const [activePrivateForm, setActivePrivateForm] = useState("dubai-fun-broker");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [showLoginModal, setShowLoginModal]   = useState(false);
   const [activeSection, setActiveSection]     = useState("public"); // "public" | "private"
@@ -500,14 +556,23 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="private-placeholder">
-            <svg className="private-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M8 11V7a4 4 0 118 0v4m-8 0h8a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2z" />
-            </svg>
-            <h2 className="private-placeholder-title">Private Portal Unlocked</h2>
-            <p className="private-placeholder-desc">
-              Your custom private use-case forms will appear here in the next step.
-            </p>
+          {/* Private Form Switcher */}
+          <nav className="form-nav" aria-label="Select private form">
+            {PRIVATE_FORMS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`nav-tab${activePrivateForm === f.id ? " nav-tab--active" : ""}`}
+                onClick={() => setActivePrivateForm(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Active Private Form */}
+          <div className="form-area">
+            {activePrivateForm === "dubai-fun-broker" && <DubaiFunBrokerForm />}
           </div>
         </main>
       )}
