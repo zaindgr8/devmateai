@@ -296,13 +296,108 @@ function EmiratesCustomerCareForm() {
   );
 }
 
+/* ─── Private Login Modal ─────────────────────────────────── */
+
+function PrivateLoginModal({ isOpen, onClose, onLoginSuccess }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError]       = useState(false);
+
+  if (!isOpen) return null;
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (username.trim() === "devmate" && password === "Wegrowtogether@yo1") {
+      setError(false);
+      onLoginSuccess();
+    } else {
+      setError(true);
+    }
+  }
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="modal-close-btn" onClick={onClose}>
+          ✕
+        </button>
+
+        <div className="modal-header">
+          <h2 className="modal-title">Private Use-Cases</h2>
+          <div className="form-title-line" />
+          <p className="modal-subtitle">Sign in to access private custom forms</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="form-body">
+          <div className="fields-stack">
+            <FormField id="modal-user" label="Username">
+              <input
+                id="modal-user"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter username"
+                className="field-input"
+                required
+                autoFocus
+              />
+            </FormField>
+
+            <FormField id="modal-pass" label="Password">
+              <input
+                id="modal-pass"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                className="field-input"
+                required
+              />
+            </FormField>
+          </div>
+
+          <button type="submit" className="submit-btn">
+            Sign In
+          </button>
+
+          {error && (
+            <div className="status-msg status-error">
+              ✗ Invalid username or password. Please try again.
+            </div>
+          )}
+        </form>
+      </div>
+    </div>
+  );
+}
+
 /* ─── Page Shell ───────────────────────────────────────────── */
 
 export default function Home() {
-  const [mounted, setMounted]     = useState(false);
-  const [activeForm, setActiveForm] = useState("real-estate");
+  const [mounted, setMounted]           = useState(false);
+  const [activeForm, setActiveForm]     = useState("real-estate");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [showLoginModal, setShowLoginModal]   = useState(false);
+  const [activeSection, setActiveSection]     = useState("public"); // "public" | "private"
 
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    setMounted(true);
+    if (typeof window !== "undefined") {
+      const storedAuth = sessionStorage.getItem("devmate_private_auth");
+      if (storedAuth === "true") {
+        setIsAuthenticated(true);
+      }
+    }
+  }, []);
+
+  function handleLoginSuccess() {
+    setIsAuthenticated(true);
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("devmate_private_auth", "true");
+    }
+    setShowLoginModal(false);
+    setActiveSection("private");
+  }
 
   if (!mounted) {
     return (
@@ -319,6 +414,31 @@ export default function Home() {
 
   return (
     <div className="page-shell">
+      {/* ── Top Bar ── */}
+      <div className="top-header-bar">
+        <button
+          type="button"
+          className={`private-nav-btn${isAuthenticated ? " private-nav-btn--unlocked" : ""}`}
+          onClick={() => {
+            if (isAuthenticated) {
+              setActiveSection(activeSection === "private" ? "public" : "private");
+            } else {
+              setShowLoginModal(true);
+            }
+          }}
+        >
+          <svg className="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            {isAuthenticated ? (
+              <path d="M8 11V7a4 4 0 118 0v4m-8 0h8a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2z" />
+            ) : (
+              <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a5 5 0 00-10 0v4h10z" />
+            )}
+          </svg>
+          <span>{activeSection === "private" ? "Public Forms" : "Private Use-Cases"}</span>
+          {isAuthenticated && <span className="unlocked-dot" />}
+        </button>
+      </div>
+
       {/* ── Logo ── */}
       <header className="page-header">
         <a href="https://devmatesolutions.com" target="_blank" rel="noopener noreferrer" className="logo-link">
@@ -329,29 +449,75 @@ export default function Home() {
         </a>
       </header>
 
-      {/* ── Form Card ── */}
-      <main className="card">
-        {/* Form Switcher */}
-        <nav className="form-nav" aria-label="Select form">
-          {FORMS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={`nav-tab${activeForm === f.id ? " nav-tab--active" : ""}`}
-              onClick={() => setActiveForm(f.id)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </nav>
+      {/* ── Public Form Card ── */}
+      {activeSection === "public" && (
+        <main className="card">
+          {/* Form Switcher */}
+          <nav className="form-nav" aria-label="Select form">
+            {FORMS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`nav-tab${activeForm === f.id ? " nav-tab--active" : ""}`}
+                onClick={() => setActiveForm(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </nav>
 
-        {/* Active Form */}
-        <div className="form-area">
-          {activeForm === "real-estate" && <RealEstateForm />}
-          {activeForm === "hotel-booking" && <HotelBookingForm />}
-          {activeForm === "emirates-customer-care" && <EmiratesCustomerCareForm />}
-        </div>
-      </main>
+          {/* Active Form */}
+          <div className="form-area">
+            {activeForm === "real-estate" && <RealEstateForm />}
+            {activeForm === "hotel-booking" && <HotelBookingForm />}
+            {activeForm === "emirates-customer-care" && <EmiratesCustomerCareForm />}
+          </div>
+        </main>
+      )}
+
+      {/* ── Private Use-Cases Card ── */}
+      {activeSection === "private" && (
+        <main className="card">
+          <div className="private-header-bar">
+            <span className="private-badge">
+              <svg className="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M8 11V7a4 4 0 118 0v4m-8 0h8a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2z" />
+              </svg>
+              Private Use-Cases
+            </span>
+            <button
+              type="button"
+              className="private-action-btn"
+              onClick={() => {
+                setIsAuthenticated(false);
+                if (typeof window !== "undefined") {
+                  sessionStorage.removeItem("devmate_private_auth");
+                }
+                setActiveSection("public");
+              }}
+            >
+              Lock & Sign Out
+            </button>
+          </div>
+
+          <div className="private-placeholder">
+            <svg className="private-placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M8 11V7a4 4 0 118 0v4m-8 0h8a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2z" />
+            </svg>
+            <h2 className="private-placeholder-title">Private Portal Unlocked</h2>
+            <p className="private-placeholder-desc">
+              Your custom private use-case forms will appear here in the next step.
+            </p>
+          </div>
+        </main>
+      )}
+
+      {/* ── Login Modal ── */}
+      <PrivateLoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        onLoginSuccess={handleLoginSuccess}
+      />
 
       {/* ── Footer ── */}
       <footer className="page-footer">
