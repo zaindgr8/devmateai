@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 const FORMS = [
   { id: "real-estate", label: "Dubai Real Estate" },
   { id: "hotel-booking", label: "Hotel Booking — DXB" },
+  { id: "emirates-customer-care", label: "Emirates- Customer Care" },
 ];
 
 const COUNTRIES = [
@@ -204,6 +205,57 @@ function HotelBookingForm() {
   );
 }
 
+function EmiratesCustomerCareForm() {
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError]   = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLoading(true); setSuccess(false); setError(false);
+    const f = e.target;
+    const payload = {
+      form: "Emirates- Customer Care",
+      name: f.name.value,
+      country: f.country.value,
+      contact: f.contact.value,
+    };
+    try {
+      const res = await fetch("/api/webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+      if (res.ok && result.success) { setSuccess(true); f.reset(); }
+      else setError(true);
+    } catch { setError(true); }
+    setLoading(false);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="form-body">
+      <div className="form-title-wrap">
+        <h1 className="form-title">Emirates- Customer Care</h1>
+        <div className="form-title-line" />
+      </div>
+      <div className="fields-stack">
+        <FormField id="ecc-name" label="Name">
+          <input id="ecc-name" type="text" name="name" required placeholder="Enter your name" className="field-input" />
+        </FormField>
+        <FormField id="ecc-contact" label="Phone Number">
+          <div className="phone-row">
+            <CountrySelect name="country" />
+            <input id="ecc-contact" type="tel" name="contact" required placeholder="Phone number" className="field-input phone-input" />
+          </div>
+        </FormField>
+      </div>
+      <SubmitButton loading={loading} />
+      <StatusMessage success={success} error={error} />
+    </form>
+  );
+}
+
 /* ─── Page Shell ───────────────────────────────────────────── */
 
 export default function Home() {
@@ -254,6 +306,7 @@ export default function Home() {
         <div className="form-area">
           {activeForm === "real-estate" && <RealEstateForm />}
           {activeForm === "hotel-booking" && <HotelBookingForm />}
+          {activeForm === "emirates-customer-care" && <EmiratesCustomerCareForm />}
         </div>
       </main>
 
