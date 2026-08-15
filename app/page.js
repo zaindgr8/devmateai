@@ -119,6 +119,7 @@ function RealEstateForm() {
     const payload = {
       form: "Dubai Real Estate",
       name: f.name.value,
+      email: f.email?.value || "",
       country: f.country.value,
       contact: f.contact.value,
     };
@@ -144,6 +145,9 @@ function RealEstateForm() {
       <div className="fields-stack">
         <FormField id="re-name" label="Name">
           <input id="re-name" type="text" name="name" required placeholder="Enter your name" className="field-input" />
+        </FormField>
+        <FormField id="re-email" label="Email Address">
+          <input id="re-email" type="email" name="email" placeholder="Enter your email" className="field-input" />
         </FormField>
         <FormField id="re-contact" label="Phone Number">
           <div className="phone-row">
@@ -173,6 +177,7 @@ function HotelBookingForm() {
       form: isArabic ? "Hotel Booking — DXB (Arabic)" : "Hotel Booking — DXB (English)",
       language: isArabic ? "Arabic" : "English",
       name: f.name.value,
+      email: f.email?.value || "",
       country: f.country.value,
       contact: f.contact.value,
     };
@@ -229,6 +234,15 @@ function HotelBookingForm() {
             className="field-input"
           />
         </FormField>
+        <FormField id="hb-email" label={isArabic ? "Email Address / البريد الإلكتروني" : "Email Address"}>
+          <input
+            id="hb-email"
+            type="email"
+            name="email"
+            placeholder={isArabic ? "Enter your email / أدخل بريدك الإلكتروني" : "Enter your email"}
+            className="field-input"
+          />
+        </FormField>
         <FormField id="hb-contact" label={isArabic ? "Phone Number / رقم الهاتف" : "Phone Number"}>
           <div className="phone-row">
             <CountrySelect name="country" />
@@ -261,6 +275,7 @@ function EmiratesCustomerCareForm() {
     const payload = {
       form: "Emirates- Customer Care",
       name: f.name.value,
+      email: f.email?.value || "",
       country: f.country.value,
       contact: f.contact.value,
     };
@@ -287,6 +302,9 @@ function EmiratesCustomerCareForm() {
         <FormField id="ecc-name" label="Name">
           <input id="ecc-name" type="text" name="name" required placeholder="Enter your name" className="field-input" />
         </FormField>
+        <FormField id="ecc-email" label="Email Address">
+          <input id="ecc-email" type="email" name="email" placeholder="Enter your email" className="field-input" />
+        </FormField>
         <FormField id="ecc-contact" label="Phone Number">
           <div className="phone-row">
             <CountrySelect name="country" />
@@ -312,6 +330,7 @@ function DubaiFunBrokerForm() {
     const payload = {
       form: "Dubai Fun Broker",
       name: f.name.value,
+      email: f.email?.value || "",
       country: f.country.value,
       contact: f.contact.value,
     };
@@ -337,6 +356,9 @@ function DubaiFunBrokerForm() {
       <div className="fields-stack">
         <FormField id="dfb-name" label="Name">
           <input id="dfb-name" type="text" name="name" required placeholder="Enter your name" className="field-input" />
+        </FormField>
+        <FormField id="dfb-email" label="Email Address">
+          <input id="dfb-email" type="email" name="email" placeholder="Enter your email" className="field-input" />
         </FormField>
         <FormField id="dfb-contact" label="Phone Number">
           <div className="phone-row">
