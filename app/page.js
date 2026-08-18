@@ -319,16 +319,20 @@ function EmiratesCustomerCareForm() {
 }
 
 function DubaiFunBrokerForm() {
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError]   = useState(false);
+  const [language, setLanguage] = useState("english");
+  const [loading, setLoading]   = useState(false);
+  const [success, setSuccess]   = useState(false);
+  const [error, setError]       = useState(false);
+
+  const isRussian = language === "russian";
 
   async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true); setSuccess(false); setError(false);
     const f = e.target;
     const payload = {
-      form: "Dubai Fun Broker",
+      form: isRussian ? "Dubai Fun Broker (Russian)" : "Dubai Fun Broker",
+      language: isRussian ? "Russian" : "English",
       name: f.name.value,
       email: f.email?.value || "",
       country: f.country.value,
@@ -349,21 +353,62 @@ function DubaiFunBrokerForm() {
 
   return (
     <form onSubmit={handleSubmit} className="form-body">
+      {/* Sub Tab Menu */}
+      <div className="sub-nav-bar">
+        <button
+          type="button"
+          className={`sub-nav-tab${language === "english" ? " sub-nav-tab--active" : ""}`}
+          onClick={() => { setLanguage("english"); setSuccess(false); setError(false); }}
+        >
+          English
+        </button>
+        <button
+          type="button"
+          className={`sub-nav-tab${language === "russian" ? " sub-nav-tab--active" : ""}`}
+          onClick={() => { setLanguage("russian"); setSuccess(false); setError(false); }}
+        >
+          Russian
+        </button>
+      </div>
+
       <div className="form-title-wrap">
-        <h1 className="form-title">Dubai Fun Broker</h1>
+        <h1 className="form-title">
+          {isRussian ? "Dubai Fun Broker (Russian)" : "Dubai Fun Broker"}
+        </h1>
         <div className="form-title-line" />
       </div>
+
       <div className="fields-stack">
-        <FormField id="dfb-name" label="Name">
-          <input id="dfb-name" type="text" name="name" required placeholder="Enter your name" className="field-input" />
+        <FormField id="dfb-name" label={isRussian ? "Name / Имя" : "Name"}>
+          <input
+            id="dfb-name"
+            type="text"
+            name="name"
+            required
+            placeholder={isRussian ? "Enter your name / Введите имя" : "Enter your name"}
+            className="field-input"
+          />
         </FormField>
-        <FormField id="dfb-email" label="Email Address">
-          <input id="dfb-email" type="email" name="email" placeholder="Enter your email" className="field-input" />
+        <FormField id="dfb-email" label={isRussian ? "Email Address / Эл. почта" : "Email Address"}>
+          <input
+            id="dfb-email"
+            type="email"
+            name="email"
+            placeholder={isRussian ? "Enter your email / Введите email" : "Enter your email"}
+            className="field-input"
+          />
         </FormField>
-        <FormField id="dfb-contact" label="Phone Number">
+        <FormField id="dfb-contact" label={isRussian ? "Phone Number / Номер телефона" : "Phone Number"}>
           <div className="phone-row">
-            <CountrySelect name="country" />
-            <input id="dfb-contact" type="tel" name="contact" required placeholder="Phone number" className="field-input phone-input" />
+            <CountrySelect name="country" defaultValue="7" />
+            <input
+              id="dfb-contact"
+              type="tel"
+              name="contact"
+              required
+              placeholder={isRussian ? "Phone number / Номер телефона" : "Phone number"}
+              className="field-input phone-input"
+            />
           </div>
         </FormField>
       </div>
